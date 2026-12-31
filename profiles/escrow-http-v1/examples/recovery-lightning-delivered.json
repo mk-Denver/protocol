@@ -1,0 +1,6 @@
+{
+  "coordination_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "kind": "authorized_refund",
+  "status": "delivered",
+  "capability": "pontmore/payout-lightning-address@1"
+}

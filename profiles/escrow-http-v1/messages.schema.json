@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pontmore.example/profiles/escrow-http-v1/messages.schema.json",
+  "title": "pontmore/escrow-http@1 shared messages",
+  "$defs": {
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+/[a-z0-9-]+@[1-9][0-9]*$"
+    },
+    "pubkey": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cashuPubkey": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$"
+    },
+    "serviceUrl": {
+      "type": "string",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\]|::1)(:[0-9]+)?(/|$))"
+    },
+    "eventId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "satAmount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {
+        "value": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "unit": { "const": "sat" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "coordination_id", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "idempotency_conflict",
+            "quote_expired",
+            "descriptor_unselectable",
+            "invalid_request",
+            "unsupported_capability",
+            "funding_invalid",
+            "rate_limited",
+            "unavailable",
+            "internal"
+          ]
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "coordination_id": {
+          "oneOf": [{ "$ref": "#/$defs/eventId" }, { "type": "null" }]
+        },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "bolt11Instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invoice"],
+      "properties": {
+        "invoice": { "type": "string", "minLength": 1 },
+        "payment_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "cashuP2pkInstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mint_url", "operator_pubkey", "refund_pubkey", "locktime"],
+      "properties": {
+        "mint_url": { "$ref": "#/$defs/serviceUrl" },
+        "operator_pubkey": { "$ref": "#/$defs/cashuPubkey" },
+        "refund_pubkey": { "$ref": "#/$defs/cashuPubkey" },
+        "locktime": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "cashuFundingMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token"],
+      "properties": {
+        "token": { "type": "string", "minLength": 1 }
+      }
+    },
+    "lightningAddressTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address"],
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        }
+      }
+    },
+    "bolt11Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invoice"],
+      "properties": {
+        "invoice": { "type": "string", "minLength": 1 }
+      }
+    },
+    "cashuP2pkTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pubkey"],
+      "properties": {
+        "pubkey": { "$ref": "#/$defs/cashuPubkey" }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "content": {
+    "version": 1,
+    "escrow_type": "cashu_escrow",
+    "networks": ["cashu", "lightning"],
+    "service": {
+      "schema": {
+        "type": "openapi",
+        "url": "https://escrow-b.example/pontmore/escrow-http/v1/openapi.json"
+      }
+    },
+    "expires_at": 1780000000
+  },
+  "tags": [
+    ["d", "cashu-main"],
+    ["t", "pontmore-network:cashu"],
+    ["t", "pontmore-network:lightning"],
+    ["t", "pontmore-contract:pontmore/escrow-http@1"]
+  ]
+}

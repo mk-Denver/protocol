@@ -1,0 +1,6 @@
+{
+  "capability": "pontmore/payout-lightning-address@1",
+  "target": {
+    "address": "recipient@example.com"
+  }
+}
