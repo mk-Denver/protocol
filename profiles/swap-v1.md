@@ -77,7 +77,7 @@ This profile permits two commitment keys:
 - `quote`
   - commits to the exact bytes of the signed, expiring quote
 
-Both use PIP-02's `sha256-bytes@1` algorithm. Before publishing `core/accept`, the accepting participant MUST possess the committed bytes, verify their digest, validate any quote signature under the accepted service schema, confirm that the quote matches the root terms, and confirm that the quote has not expired. When the accepted descriptor advertises `pontmore/escrow-http@1`, quote verification MUST follow that service-interface profile. When the descriptor does not advertise a contract, quote verification remains schema-defined, and an existing swap created without a contract remains valid.
+Both use PIP-02's `sha256-bytes@1` algorithm. Before publishing `core/accept`, the accepting participant MUST possess the committed bytes, verify their digest, validate any quote signature under the accepted service schema, confirm that the quote matches the root terms, and confirm that the quote has not expired. If the descriptor advertises `pontmore/escrow-http@1`, quote verification follows that profile.
 
 ## Direction-Derived Roles
 
@@ -120,7 +120,7 @@ This profile applies these rules to PIP-02 actions:
 | `core/authorize_refund` | Bitcoin provider | Secured; `fiat_pay_by` elapsed with no valid `swap/fiat_sent` |
 | `core/refund` | `core/escrow` | Refund authorized |
 | `core/open_dispute` | Either application participant | Accepted and no terminal outcome |
-| `core/resolve_dispute` | `core/resolver` | Disputed; effect supported by the accepted service schema, or by the advertised service contract when present |
+| `core/resolve_dispute` | `core/resolver` | Disputed; effect supported by the accepted service |
 
 After `swap/fiat_sent`, absence of `swap/fiat_confirmed` does not select a default winner. Either participant may open a dispute after `fiat_confirm_by`; the bound resolver and accepted escrow service determine a permitted recovery effect.
 
