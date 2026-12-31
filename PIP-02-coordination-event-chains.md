@@ -73,7 +73,7 @@ Escrow references use:
 
 The exact event and address references MUST identify the same descriptor. The descriptor event `created_at` MUST NOT be later than the root event `created_at`, and the descriptor MUST have been selectable under [PIP-01](./PIP-01-escrow-descriptor.md) when the root was created.
 
-Before publishing `core/accept`, each accepting participant MUST verify that the exact descriptor revision remains current and unexpired at the action's `created_at`, and MUST validate the bound `core/escrow` and `core/resolver` identities under the accepted service contract, schema, or profile. The descriptor publisher is not implicitly either authority unless the contract, schema, or profile says so. Once acceptance is complete, later descriptor replacement or expiry does not alter the coordination.
+Before publishing `core/accept`, each accepting participant MUST verify that the exact descriptor revision remains current and unexpired at the action's `created_at`, and MUST validate the bound `core/escrow` and `core/resolver` identities under the accepted service schema or profile. If the pinned descriptor advertises a service contract, the participant MUST also validate those identities under that contract. If the descriptor does not advertise a contract, validation follows the schema or profile alone, as before. The descriptor publisher is not implicitly either authority unless the schema, profile, or advertised contract says so. Once acceptance is complete, later descriptor replacement or expiry does not alter the coordination. An existing coordination whose pinned descriptor has no `service.contract` remains valid.
 
 ### Required content
 

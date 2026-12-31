@@ -32,7 +32,7 @@ Pontmore conformance is declared by profile rather than by requiring every imple
 | Conformance profile | Required specifications | Provides |
 | --- | --- | --- |
 | Discovery | PIP-00 | Publish and discover versioned Agent capabilities |
-| Escrow Discovery | PIP-00 and PIP-01 | Discover Agents and compatible, unexpired escrow descriptors |
+| Escrow Discovery | PIP-00 and PIP-01 | Discover Agents and compatible, unexpired escrow descriptors, including schema-only service descriptors |
 | Escrow Service | PIP-00, PIP-01, and [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) | Invoke any conforming escrow through the common HTTPS contract |
 | Swap Coordination | PIP-00, PIP-01, PIP-02, and [`pontmore/swap@1`](./profiles/swap-v1.md) | Reconstruct and validate a swap coordination chain |
 
@@ -40,7 +40,7 @@ An implementation MUST identify every conformance profile and specification vers
 
 The [`pontmore/swap@1`](./profiles/swap-v1.md) profile is not a fourth PIP. It supplies swap-specific terms, roles, actions, and completion rules to the PIP-02 kernel while preserving `swap` as application vocabulary.
 
-The [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) profile is also not a PIP. It defines the common client-facing escrow service contract that a PIP-01 descriptor can advertise. [The profile registry](./profiles/README.md) defines how Pontmore-maintained profiles are laid out and versioned.
+The [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) profile is also not a PIP. It defines the common client-facing escrow service contract that a PIP-01 descriptor can advertise. Advertising that contract is optional. Schema-only descriptors remain valid. [The profile registry](./profiles/README.md) defines how Pontmore-maintained profiles are laid out and versioned.
 
 ## Design Boundary
 

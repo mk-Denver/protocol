@@ -8,6 +8,14 @@
       "pattern": "^[a-z0-9]+/[a-z0-9-]+@[1-9][0-9]*$"
     },
     "pubkey": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cashuPubkey": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$"
+    },
+    "serviceUrl": {
+      "type": "string",
+      "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\]|::1)(:[0-9]+)?(/|$))"
+    },
     "eventId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "satAmount": {
       "type": "object",
@@ -61,9 +69,9 @@
       "additionalProperties": false,
       "required": ["mint_url", "operator_pubkey", "refund_pubkey", "locktime"],
       "properties": {
-        "mint_url": { "type": "string", "pattern": "^https://" },
-        "operator_pubkey": { "$ref": "#/$defs/pubkey" },
-        "refund_pubkey": { "$ref": "#/$defs/pubkey" },
+        "mint_url": { "$ref": "#/$defs/serviceUrl" },
+        "operator_pubkey": { "$ref": "#/$defs/cashuPubkey" },
+        "refund_pubkey": { "$ref": "#/$defs/cashuPubkey" },
         "locktime": { "type": "integer", "minimum": 1 }
       }
     },
@@ -99,7 +107,7 @@
       "additionalProperties": false,
       "required": ["pubkey"],
       "properties": {
-        "pubkey": { "$ref": "#/$defs/pubkey" }
+        "pubkey": { "$ref": "#/$defs/cashuPubkey" }
       }
     }
   }

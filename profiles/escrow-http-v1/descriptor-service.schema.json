@@ -16,7 +16,7 @@
     "contract": { "const": "pontmore/escrow-http@1" },
     "base_url": {
       "type": "string",
-      "pattern": "^https://[^/]+(?::[0-9]+)?(?:/[^\\s]*)?[^/]$"
+      "pattern": "^(https://[^/]+(?::[0-9]+)?(?:/[^\\s]*)?|http://(localhost|127\\.0\\.0\\.1|\\[::1\\]|::1)(?::[0-9]+)?(?:/[^\\s]*)?)[^/]$"
     },
     "auth": { "const": "nip98" },
     "required_capabilities": {
@@ -40,7 +40,10 @@
       "required": ["type", "url"],
       "properties": {
         "type": { "const": "openapi" },
-        "url": { "type": "string", "pattern": "^https://" }
+        "url": {
+          "type": "string",
+          "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\]|::1)(:[0-9]+)?(/|$))"
+        }
       }
     }
   },
