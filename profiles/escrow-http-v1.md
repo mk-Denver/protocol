@@ -18,18 +18,15 @@ Schema-only PIP-01 descriptors remain valid. This contract is optional advertise
 
 ## Descriptor
 
-A descriptor that offers this contract MUST include:
+Descriptor content stays PIP-01 shaped: `service` contains only `schema`. A conforming escrow MUST add:
 
-- `service.contract`: `pontmore/escrow-http@1`
-- `service.base_url`: operation prefix, no trailing slash
-- `service.auth`: `nip98`
-- `service.required_capabilities`
-- `service.optional_capabilities`
-- `service.schema`: OpenAPI pointer
+```text
+["t", "pontmore-contract:pontmore/escrow-http@1"]
+```
 
-`service.base_url` MUST use `https://` in production. Development MAY use `http://` only for `localhost`, `127.0.0.1`, or `::1`. Clients MUST call this prefix. `servers[0].url` in the schema MUST equal `service.base_url`.
+`service.schema.url` MUST point to this contract's OpenAPI document. The operation prefix is that document's `servers[0].url`. It MUST be present, have no trailing slash, use `https://` in production, and MAY use `http://` in development only for `localhost`, `127.0.0.1`, or `::1`.
 
-`required_capabilities` MUST include `pontmore/escrow-http@1`, `pontmore/quote@1`, at least one funding capability, and at least one payout capability. A client MUST reject a descriptor if any required capability is unknown or unsupported, and MUST ignore unknown optional capabilities.
+Before selection, the client MUST call `GET /interface` at that prefix. The interface document supplies `contract`, `auth`, `required_capabilities`, and `optional_capabilities`. `required_capabilities` MUST include `pontmore/escrow-http@1`, `pontmore/quote@1`, at least one funding capability, and at least one payout capability. A client MUST reject the escrow if any required capability is unknown or unsupported, and MUST ignore unknown optional capabilities.
 
 ## Authentication
 
@@ -39,7 +36,7 @@ The authenticated pubkey is the caller. Authorization still comes from the PIP-0
 
 ## Operations
 
-Paths are relative to `service.base_url`. `{coordination_id}` is the kind `7300` root event id. `{digest}` is the 64 hex characters of `commitments.quote` without the `sha256:` prefix.
+Paths are relative to the OpenAPI `servers[0].url` prefix. `{coordination_id}` is the kind `7300` root event id. `{digest}` is the 64 hex characters of `commitments.quote` without the `sha256:` prefix.
 
 | Operation | Method and path | Auth |
 | --- | --- | --- |
@@ -88,7 +85,7 @@ Optional:
 - `pontmore/release-decision@1`
 - `pontmore/funding-hold-invoice@1`
 
-Cashu P2PK keys MUST be accepted as 32-byte x-only hex or 33-byte compressed hex beginning with `02` or `03`. Cashu `mint_url` follows the same HTTPS and loopback rules as `service.base_url`.
+Cashu P2PK keys MUST be accepted as 32-byte x-only hex or 33-byte compressed hex beginning with `02` or `03`. Cashu `mint_url` follows the same HTTPS and loopback rules as the operation prefix.
 
 ## Quotes
 
@@ -143,7 +140,7 @@ A client that supports both funding capabilities can use a custodial Lightning e
 
 ## Migration
 
-An existing escrow adds this contract by republishing its descriptor with the fields above. It MAY keep its old schema-defined API. Clients that see no `service.contract` SHOULD keep using the published schema. A future `pontmore/escrow-http@2` MUST use a new identifier and MUST NOT change `@1` semantics.
+An existing escrow adds this contract by republishing its descriptor with the contract tag and a schema URL for this OpenAPI document. It MAY keep its old schema-defined API. Clients that see no contract tag SHOULD keep using the published schema. A future `pontmore/escrow-http@2` MUST use a new identifier and MUST NOT change `@1` semantics.
 
 ## Conformance
 

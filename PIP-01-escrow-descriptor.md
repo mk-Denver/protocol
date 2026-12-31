@@ -16,7 +16,7 @@ This document defines the public escrow descriptor event referenced by Agent def
 
 An escrow descriptor is a compatibility object. It identifies an escrow mechanism, its supported networks, its selection lifetime, and an optional machine-readable service schema. It is not an escrow service contract, administrative state machine, fee language, or record of an escrow instance.
 
-A descriptor MAY also advertise [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md). Schema-only descriptors remain valid.
+A descriptor MAY also advertise [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) with a `pontmore-contract:` tag. The content object stays unchanged.
 
 ## Event Type
 
@@ -65,6 +65,14 @@ The event MUST include a `d` tag. Each value in `content.networks` SHOULD also a
 
 `content.networks` is canonical. Clients MUST reject a descriptor when its `pontmore-network:` tags claim values absent from `content.networks`.
 
+A descriptor that offers `pontmore/escrow-http@1` MUST also include:
+
+```text
+["t", "pontmore-contract:pontmore/escrow-http@1"]
+```
+
+Old clients MAY ignore unknown `t` tags. Absence of this tag means the descriptor does not advertise the common contract.
+
 ## Descriptor Lifecycle
 
 A descriptor is selectable for a new coordination only when:
@@ -80,14 +88,14 @@ Replacement pointers, disable reasons, operator-facing status, and administrativ
 
 ## Service Schema
 
-When `service` is present, `service.schema` MUST contain:
+When `service` is present, it MUST contain only `schema`. `service.schema` MUST contain:
 
 - `type`
   - `openapi` or `asyncapi`
 - `url`
   - absolute `https://` URL for the schema artifact
 
-If `service.contract` is absent, `service` MUST contain only `schema`. The referenced schema owns all service behavior, including:
+The referenced schema owns all service behavior, including:
 
 - participant creation and binding
 - transport, endpoints, authentication, and authorization
@@ -101,7 +109,7 @@ If `service.contract` is absent, `service` MUST contain only `schema`. The refer
 - reconciliation
 - fees and exact quotes
 
-If `service.contract` is present, `service` MUST also contain `base_url`, `auth`, `required_capabilities`, and `optional_capabilities` as defined by [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md). The referenced schema MUST describe that contract and MUST NOT redefine it.
+When the descriptor carries `pontmore-contract:pontmore/escrow-http@1`, `service.schema.url` MUST point to that contract's OpenAPI document. The schema MUST describe the contract and MUST NOT redefine it.
 
 Clients MUST validate the referenced schema before relying on service behavior. A descriptor without `service.schema` supplies compatibility facts but no PIP-01 service interface.
 
@@ -117,7 +125,7 @@ The URL:
 - MUST NOT resolve to a private, loopback, link-local, multicast, or otherwise unsafe destination
 - SHOULD identify an immutable or versioned artifact
 
-Development MAY use `http://` for `service.schema.url` and `service.base_url` only when the host is `localhost`, `127.0.0.1`, or `::1`.
+Development MAY use `http://` for `service.schema.url` only when the host is `localhost`, `127.0.0.1`, or `::1`.
 
 Clients SHOULD apply bounded fetches, redirect limits, content-type checks, and response-size limits. They MAY reject mutable or unsafe schema URLs and schemas outside their trust or capability requirements.
 
@@ -127,7 +135,7 @@ PIP-01 does not define a fee-calculation language. A descriptor MUST NOT require
 
 When a service charges a fee or the economic terms can vary, its schema SHOULD define a signed, expiring quote containing exact amounts. The schema owns the quote format and signature verification rules. A coordination root binds the accepted quote through its `commitments.quote` field; it does not copy a mutable pricing policy from the descriptor.
 
-When the descriptor advertises `pontmore/escrow-http@1`, that profile owns the quote format.
+When the descriptor carries the `pontmore-contract:pontmore/escrow-http@1` tag, that profile owns the quote format.
 
 ## Public and Private Boundary
 
@@ -170,13 +178,13 @@ Before selecting a descriptor, a client MUST validate:
 
 For a service-backed flow, the client MUST also support and validate `service.schema`.
 
-If `service.contract` is absent, clients SHOULD keep invoking the escrow through that schema. If `service.contract` is present, a generic client MUST also support that contract and its required capabilities. Clients MAY prefer a contract-advertising escrow when both are available.
+If the `pontmore-contract:` tag is absent, clients SHOULD keep invoking the escrow through that schema. If the tag is present, a generic client MUST fetch the schema, take the operation prefix from `servers[0].url`, call `GET /interface`, and support the returned contract and required capabilities. Clients MAY prefer a contract-advertising escrow when both are available.
 
 A client MUST NOT infer availability, solvency, custody safety, resolver trustworthiness, or successful operation from a signed descriptor. Those are application trust decisions, not PIP-01 facts.
 
 ## Migration
 
-An existing escrow adds `pontmore/escrow-http@1` by republishing its descriptor with the contract fields. It MAY keep its old schema-defined API. Coordinations already pinned to a schema-only descriptor remain valid.
+An existing escrow adds `pontmore/escrow-http@1` by republishing its descriptor with the contract tag and pointing `service.schema.url` at the contract OpenAPI document. The content object remains upstream-shaped. The escrow MAY keep its old schema-defined API. Coordinations already pinned to an earlier descriptor remain valid.
 
 ## Open Questions
 

@@ -8,7 +8,7 @@
   "servers": [
     {
       "url": "https://escrow.example/pontmore/escrow-http/v1",
-      "description": "Replace with the descriptor service.base_url. Production uses https://. Development MAY use http:// only for localhost, 127.0.0.1, or ::1."
+      "description": "Operation prefix advertised as servers[0].url. Production uses https://. Development MAY use http:// only for localhost, 127.0.0.1, or ::1."
     }
   ],
   "x-pontmore-contract": "pontmore/escrow-http@1",
