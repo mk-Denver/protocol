@@ -1,6 +1,0 @@
-{
-  "code": "unsupported_capability",
-  "message": "funding capability is not advertised",
-  "coordination_id": null,
-  "retryable": false
-}

@@ -1,6 +1,0 @@
-{
-  "code": "unauthorized",
-  "message": "NIP-98 authentication failed",
-  "coordination_id": null,
-  "retryable": false
-}

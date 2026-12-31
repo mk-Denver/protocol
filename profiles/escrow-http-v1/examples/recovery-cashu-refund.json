@@ -1,9 +1,0 @@
-{
-  "coordination_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-  "kind": "authorized_refund",
-  "status": "available",
-  "capability": "pontmore/funding-cashu-p2pk@1",
-  "material": {
-    "token": "cashuAexamplerefund"
-  }
-}

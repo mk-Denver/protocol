@@ -22,8 +22,6 @@ The active PIP series contains three composable PIPs:
 
 Pontmore-maintained coordination profiles use `profiles/<name>-v<version>.md`. Their canonical IDs retain the `pontmore/` namespace. They are versioned protocol specifications, not additional PIPs or executable plugins.
 
-Pontmore-maintained service-interface profiles use the same filename pattern. [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) is the common PIP-01 escrow service contract. Machine-readable artifacts for that profile live in `profiles/escrow-http-v1/`.
-
 Read `README.md` first, then read only the PIPs directly relevant to the requested change.
 
 ## Implementation

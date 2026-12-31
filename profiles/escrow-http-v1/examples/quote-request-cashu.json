@@ -1,9 +1,0 @@
-{
-  "profile": "pontmore/swap@1",
-  "network": "cashu",
-  "amount": { "value": "60000", "unit": "sat" },
-  "funding_capability": "pontmore/funding-cashu-p2pk@1",
-  "payout_capability": "pontmore/payout-cashu-p2pk@1",
-  "terms_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-  "direction": "fiat_to_btc"
-}

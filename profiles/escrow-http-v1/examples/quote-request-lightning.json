@@ -1,9 +1,0 @@
-{
-  "profile": "pontmore/swap@1",
-  "network": "lightning",
-  "amount": { "value": "60000", "unit": "sat" },
-  "funding_capability": "pontmore/funding-bolt11@1",
-  "payout_capability": "pontmore/payout-lightning-address@1",
-  "terms_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "direction": "fiat_to_btc"
-}

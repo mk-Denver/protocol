@@ -1,6 +1,0 @@
-{
-  "capability": "pontmore/payout-cashu-p2pk@1",
-  "target": {
-    "pubkey": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  }
-}

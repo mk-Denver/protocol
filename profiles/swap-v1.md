@@ -77,7 +77,7 @@ This profile permits two commitment keys:
 - `quote`
   - commits to the exact bytes of the signed, expiring quote
 
-Both use PIP-02's `sha256-bytes@1` algorithm. Before publishing `core/accept`, the accepting participant MUST possess the committed bytes, verify their digest, validate any quote signature under the accepted service schema, confirm that the quote matches the root terms, and confirm that the quote has not expired. If the descriptor advertises `pontmore/escrow-http@1`, quote verification follows that profile.
+Both use PIP-02's `sha256-bytes@1` algorithm. Before publishing `core/accept`, the accepting participant MUST possess the committed bytes, verify their digest, validate any quote signature under the accepted service schema, confirm that the quote matches the root terms, and confirm that the quote has not expired.
 
 ## Direction-Derived Roles
 
