@@ -1,0 +1,12 @@
+{
+  "coordination_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "capability": "pontmore/funding-cashu-p2pk@1",
+  "expires_at": 1780001800,
+  "amount": { "value": "60000", "unit": "sat" },
+  "instruction": {
+    "mint_url": "https://mint.example",
+    "operator_pubkey": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "refund_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "locktime": 1780003600
+  }
+}

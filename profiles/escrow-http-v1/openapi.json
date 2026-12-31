@@ -1,0 +1,662 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pontmore escrow HTTP service contract",
+    "version": "1.0.0",
+    "description": "Normative HTTPS binding for pontmore/escrow-http@1. The Markdown profile is authoritative if this document and the profile disagree."
+  },
+  "servers": [
+    {
+      "url": "https://escrow.example/pontmore/escrow-http/v1",
+      "description": "Replace with the descriptor service.base_url. Clients MUST call that advertised prefix."
+    }
+  ],
+  "x-pontmore-contract": "pontmore/escrow-http@1",
+  "paths": {
+    "/interface": {
+      "get": {
+        "operationId": "getInterface",
+        "summary": "Get the live contract advertisement",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Live interface document",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InterfaceDocument" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "summary": "Get this OpenAPI document",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 document",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quotes": {
+      "post": {
+        "operationId": "createQuote",
+        "summary": "Create a signed exact quote",
+        "security": [{ "nip98": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuoteRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed quote envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SignedQuote" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/InvalidRequest" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations": {
+      "post": {
+        "operationId": "bindCoordination",
+        "summary": "Bind a signed PIP-02 root",
+        "security": [{ "nip98": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BindRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Safe coordination status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CoordinationStatus" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/InvalidRequest" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}": {
+      "get": {
+        "operationId": "getCoordination",
+        "summary": "Get safe coordination status",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "responses": {
+          "200": {
+            "description": "Safe status without private funding or payout material",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CoordinationStatus" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}/actions": {
+      "post": {
+        "operationId": "submitAction",
+        "summary": "Submit a signed PIP-02 action",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ActionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Safe status after validation",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CoordinationStatus" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/InvalidRequest" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}/funding-instructions": {
+      "get": {
+        "operationId": "getFundingInstructions",
+        "summary": "Get the private funding-instruction envelope",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "responses": {
+          "200": {
+            "description": "Capability-typed funding instructions",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FundingInstructions" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}/funding": {
+      "post": {
+        "operationId": "submitFunding",
+        "summary": "Submit client-held funding material",
+        "description": "Required for pontmore/funding-cashu-p2pk@1. Not required for pontmore/funding-bolt11@1.",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FundingSubmission" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Safe status after funding verification",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CoordinationStatus" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/InvalidRequest" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}/payout": {
+      "put": {
+        "operationId": "putPayout",
+        "summary": "Set the settlement payout target",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayoutTarget" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Payout target accepted" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/InvalidRequest" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coordinations/{coordination_id}/recovery": {
+      "get": {
+        "operationId": "getRecovery",
+        "summary": "Pick up private refund or recovery material",
+        "security": [{ "nip98": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CoordinationId" }],
+        "responses": {
+          "200": {
+            "description": "Recovery status and optional private material",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Recovery" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "500": { "$ref": "#/components/responses/Internal" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "nip98": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Authorization: Nostr <base64 kind-27235 event>. The service verifies URL, method, payload hash when a body is present, freshness, signature, and replay."
+      }
+    },
+    "parameters": {
+      "CoordinationId": {
+        "name": "coordination_id",
+        "in": "path",
+        "required": true,
+        "schema": { "$ref": "#/components/schemas/EventId" },
+        "description": "Kind 7300 root event id"
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "NIP-98 authentication failed",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated caller is not authorized",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Coordination not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Operation conflicts with current state",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "InvalidRequest": {
+        "description": "Request validation failed",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Caller exceeded a quota",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Internal": {
+        "description": "Unexpected failure with details redacted",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "A required dependency is unavailable",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message", "coordination_id", "retryable"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "unauthorized",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "idempotency_conflict",
+              "quote_expired",
+              "descriptor_unselectable",
+              "invalid_request",
+              "unsupported_capability",
+              "funding_invalid",
+              "rate_limited",
+              "unavailable",
+              "internal"
+            ]
+          },
+          "message": { "type": "string", "minLength": 1 },
+          "coordination_id": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/EventId" },
+              { "type": "null" }
+            ]
+          },
+          "retryable": { "type": "boolean" }
+        }
+      },
+      "InterfaceDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "base_url",
+          "auth",
+          "escrow_pubkey",
+          "networks",
+          "required_capabilities",
+          "optional_capabilities"
+        ],
+        "properties": {
+          "contract": { "const": "pontmore/escrow-http@1" },
+          "base_url": { "type": "string", "format": "uri" },
+          "auth": { "const": "nip98" },
+          "escrow_pubkey": { "$ref": "#/components/schemas/Pubkey" },
+          "networks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "required_capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/components/schemas/CapabilityId" }
+          },
+          "optional_capabilities": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CapabilityId" }
+          }
+        }
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile",
+          "network",
+          "amount",
+          "funding_capability",
+          "payout_capability"
+        ],
+        "properties": {
+          "profile": { "$ref": "#/components/schemas/ProfileId" },
+          "network": { "type": "string", "minLength": 1 },
+          "amount": { "$ref": "#/components/schemas/SatAmount" },
+          "funding_capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "payout_capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "terms_digest": { "$ref": "#/components/schemas/Digest" },
+          "direction": {
+            "type": "string",
+            "enum": ["fiat_to_btc", "btc_to_fiat"]
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "profile",
+          "network",
+          "amount",
+          "funding_capability",
+          "payout_capability",
+          "gross",
+          "operator_fee",
+          "network_fee",
+          "payout",
+          "fee_bearer",
+          "expires_at"
+        ],
+        "properties": {
+          "contract": { "const": "pontmore/escrow-http@1" },
+          "profile": { "$ref": "#/components/schemas/ProfileId" },
+          "network": { "type": "string", "minLength": 1 },
+          "amount": { "$ref": "#/components/schemas/SatAmount" },
+          "funding_capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "payout_capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "gross": { "$ref": "#/components/schemas/SatAmount" },
+          "operator_fee": { "$ref": "#/components/schemas/SatAmountNonNegative" },
+          "network_fee": { "$ref": "#/components/schemas/SatAmountNonNegative" },
+          "payout": { "$ref": "#/components/schemas/SatAmount" },
+          "fee_bearer": { "type": "string", "enum": ["funder", "recipient"] },
+          "expires_at": { "type": "integer", "minimum": 1 },
+          "terms_digest": { "$ref": "#/components/schemas/Digest" },
+          "direction": {
+            "type": "string",
+            "enum": ["fiat_to_btc", "btc_to_fiat"]
+          }
+        }
+      },
+      "SignedQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quote", "pubkey", "signature"],
+        "properties": {
+          "quote": { "$ref": "#/components/schemas/Quote" },
+          "pubkey": { "$ref": "#/components/schemas/Pubkey" },
+          "signature": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{128}$"
+          }
+        }
+      },
+      "BindRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root", "descriptor_event"],
+        "properties": {
+          "root": { "$ref": "#/components/schemas/NostrEvent" },
+          "descriptor_event": { "$ref": "#/components/schemas/NostrEvent" }
+        }
+      },
+      "ActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event"],
+        "properties": {
+          "event": { "$ref": "#/components/schemas/NostrEvent" }
+        }
+      },
+      "CoordinationStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "coordination_id",
+          "profile",
+          "state",
+          "funding",
+          "payout_set",
+          "terminal",
+          "forked",
+          "escrow_pubkey"
+        ],
+        "properties": {
+          "coordination_id": { "$ref": "#/components/schemas/EventId" },
+          "profile": { "$ref": "#/components/schemas/ProfileId" },
+          "state": { "type": "string", "minLength": 1 },
+          "funding": {
+            "type": "string",
+            "enum": ["unfunded", "pending", "partial", "secured"]
+          },
+          "payout_set": { "type": "boolean" },
+          "terminal": { "type": "boolean" },
+          "forked": { "type": "boolean" },
+          "escrow_pubkey": { "$ref": "#/components/schemas/Pubkey" }
+        }
+      },
+      "FundingInstructions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "coordination_id",
+          "capability",
+          "expires_at",
+          "amount",
+          "instruction"
+        ],
+        "properties": {
+          "coordination_id": { "$ref": "#/components/schemas/EventId" },
+          "capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "expires_at": { "type": "integer", "minimum": 1 },
+          "amount": { "$ref": "#/components/schemas/SatAmount" },
+          "instruction": { "type": "object" }
+        }
+      },
+      "FundingSubmission": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability", "material"],
+        "properties": {
+          "capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "material": { "type": "object" }
+        }
+      },
+      "PayoutTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability", "target"],
+        "properties": {
+          "capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "target": { "type": "object" }
+        }
+      },
+      "Recovery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coordination_id", "kind", "status"],
+        "properties": {
+          "coordination_id": { "$ref": "#/components/schemas/EventId" },
+          "kind": {
+            "type": "string",
+            "enum": ["authorized_refund", "expiry_recovery"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "available", "delivered"]
+          },
+          "capability": { "$ref": "#/components/schemas/CapabilityId" },
+          "material": { "type": "object" }
+        }
+      },
+      "NostrEvent": {
+        "type": "object",
+        "required": ["id", "pubkey", "created_at", "kind", "tags", "content", "sig"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/EventId" },
+          "pubkey": { "$ref": "#/components/schemas/Pubkey" },
+          "created_at": { "type": "integer", "minimum": 0 },
+          "kind": { "type": "integer" },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "content": { "type": "string" },
+          "sig": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{128}$"
+          }
+        }
+      },
+      "SatAmount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "unit"],
+        "properties": {
+          "value": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+          "unit": { "const": "sat" }
+        }
+      },
+      "SatAmountNonNegative": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "unit"],
+        "properties": {
+          "value": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "unit": { "const": "sat" }
+        }
+      },
+      "CapabilityId": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+/[a-z0-9-]+@[1-9][0-9]*$"
+      },
+      "ProfileId": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+/[a-z0-9-]+@[1-9][0-9]*$"
+      },
+      "Pubkey": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "EventId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "Digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    }
+  }
+}

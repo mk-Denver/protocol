@@ -1,0 +1,81 @@
+{
+  "client_supported_capabilities": [
+    "pontmore/escrow-http@1",
+    "pontmore/quote@1",
+    "pontmore/funding-bolt11@1",
+    "pontmore/funding-cashu-p2pk@1",
+    "pontmore/payout-lightning-address@1",
+    "pontmore/payout-cashu-p2pk@1",
+    "pontmore/payout-bolt11@1",
+    "pontmore/coordination-relay@1"
+  ],
+  "cases": [
+    {
+      "id": "accept-custodial-lightning",
+      "descriptor": "descriptor-custodial-lightning.json",
+      "expect": "accept",
+      "reason": "contract and every required capability are supported"
+    },
+    {
+      "id": "accept-cashu",
+      "descriptor": "descriptor-cashu.json",
+      "expect": "accept",
+      "reason": "same client can switch using descriptor and capabilities alone"
+    },
+    {
+      "id": "reject-unknown-required-capability",
+      "descriptor": {
+        "version": 1,
+        "escrow_type": "cashu_escrow",
+        "networks": ["cashu"],
+        "service": {
+          "contract": "pontmore/escrow-http@1",
+          "base_url": "https://escrow-b.example/pontmore/escrow-http/v1",
+          "auth": "nip98",
+          "required_capabilities": [
+            "pontmore/escrow-http@1",
+            "pontmore/quote@1",
+            "pontmore/funding-cashu-p2pk@1",
+            "pontmore/payout-cashu-p2pk@1",
+            "example/unknown-required@1"
+          ],
+          "optional_capabilities": [],
+          "schema": {
+            "type": "openapi",
+            "url": "https://escrow-b.example/pontmore/escrow-http/v1/openapi.json"
+          }
+        },
+        "expires_at": 1780000000
+      },
+      "expect": "reject",
+      "reason": "unknown required capability must be rejected"
+    },
+    {
+      "id": "ignore-unknown-optional-capability",
+      "descriptor": {
+        "version": 1,
+        "escrow_type": "custodial_escrow",
+        "networks": ["lightning"],
+        "service": {
+          "contract": "pontmore/escrow-http@1",
+          "base_url": "https://escrow-a.example/pontmore/escrow-http/v1",
+          "auth": "nip98",
+          "required_capabilities": [
+            "pontmore/escrow-http@1",
+            "pontmore/quote@1",
+            "pontmore/funding-bolt11@1",
+            "pontmore/payout-lightning-address@1"
+          ],
+          "optional_capabilities": ["example/unknown-optional@1"],
+          "schema": {
+            "type": "openapi",
+            "url": "https://escrow-a.example/pontmore/escrow-http/v1/openapi.json"
+          }
+        },
+        "expires_at": 1780000000
+      },
+      "expect": "accept",
+      "reason": "unknown optional capabilities are ignored"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ The active draft series contains three PIPs:
 - [PIP-00-agent-definition.md](./PIP-00-agent-definition.md)
   - public capability discovery and protocol-resource references
 - [PIP-01-escrow-descriptor.md](./PIP-01-escrow-descriptor.md)
-  - expiring escrow compatibility and service-schema descriptor
+  - expiring escrow compatibility, service-schema discovery, and common service-contract advertisement
 - [PIP-02-coordination-event-chains.md](./PIP-02-coordination-event-chains.md)
   - experimental immutable roots and append-only linked actions
 
@@ -33,11 +33,14 @@ Pontmore conformance is declared by profile rather than by requiring every imple
 | --- | --- | --- |
 | Discovery | PIP-00 | Publish and discover versioned Agent capabilities |
 | Escrow Discovery | PIP-00 and PIP-01 | Discover Agents and compatible, unexpired escrow descriptors |
+| Escrow Service | PIP-00, PIP-01, and [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) | Invoke any conforming escrow through the common HTTPS contract |
 | Swap Coordination | PIP-00, PIP-01, PIP-02, and [`pontmore/swap@1`](./profiles/swap-v1.md) | Reconstruct and validate a swap coordination chain |
 
 An implementation MUST identify every conformance profile and specification version it supports. Supporting one profile does not imply support for another.
 
-The [`pontmore/swap@1`](./profiles/swap-v1.md) profile is not a fourth PIP. It supplies swap-specific terms, roles, actions, and completion rules to the PIP-02 kernel while preserving `swap` as application vocabulary. [The profile registry](./profiles/README.md) defines how Pontmore-maintained profiles are laid out and versioned.
+The [`pontmore/swap@1`](./profiles/swap-v1.md) profile is not a fourth PIP. It supplies swap-specific terms, roles, actions, and completion rules to the PIP-02 kernel while preserving `swap` as application vocabulary.
+
+The [`pontmore/escrow-http@1`](./profiles/escrow-http-v1.md) profile is also not a PIP. It defines the common client-facing escrow service contract that a PIP-01 descriptor can advertise. [The profile registry](./profiles/README.md) defines how Pontmore-maintained profiles are laid out and versioned.
 
 ## Design Boundary
 
@@ -45,6 +48,7 @@ Pontmore standardizes:
 
 - Nostr pubkeys as Agent and participant identities
 - signed capability and escrow discovery records
+- a common escrow service contract when a descriptor advertises one
 - immutable coordination roots and cryptographically linked actions
 - shared authorization, replay, fork, expiry, and economic-outcome invariants
 - explicit public references and commitments to selected protocol resources
@@ -53,9 +57,9 @@ Versioned capability and coordination profiles define domain-specific facts and 
 
 Applications and services own:
 
-- execution and private payload transport
-- offers, quotes, and business policy
-- service operations and internal state
+- execution and private payload transport, except for the client-facing operations of an advertised common escrow contract
+- offers, quotes, and business policy, except for the signed quote envelope required by an advertised common escrow contract
+- custody, storage, and internal service state
 - operator accounts, dashboards, indexes, queues, and databases
 - moderation, reputation, evidence evaluation, and private investigation
 

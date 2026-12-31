@@ -1,0 +1,10 @@
+{
+  "coordination_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "capability": "pontmore/funding-bolt11@1",
+  "expires_at": 1780001800,
+  "amount": { "value": "61214", "unit": "sat" },
+  "instruction": {
+    "invoice": "lnbc1exampleinvoice",
+    "payment_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  }
+}
